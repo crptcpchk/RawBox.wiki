@@ -144,7 +144,7 @@ load_rc_config $name
 : ${nym_mixnode_id:="<YOUR_ID>"}
 
 command="/usr/sbin/daemon"
-command_args="-u $nym_mixnode_user -p /var/run/$name.pid /root/nym/target/release/nym-mixnode run --id $nym_mixnode_id"
+command_args="-u $nym_mixnode_user -p /var/run/$name.pid $nym_mixnode_path/nym-mixnode run --id $nym_mixnode_id"
 
 start_cmd="${name}_start"
 stop_cmd="${name}_stop"
