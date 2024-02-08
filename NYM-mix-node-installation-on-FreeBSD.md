@@ -209,3 +209,29 @@ Stop:
 ```
 service nym-mixnode stop
 ```
+
+# Exit gateway setup
+
+3.1) Move to `$HOME/nym/target/release/` folder. You will run commands from this folder.
+```
+cd target/release
+```
+3.2) Initialise your gateway:
+```
+./nym-gateway init --id <ID> --listening-address 0.0.0.0 --public-ips "$(curl -4 https://ifconfig.me)" --with-network-requester --with-exit-policy true
+```
+Where:
+
+Change `<ID>` with preferred ID name;
+
+`--listening-address` - is the IP address which is used for receiving sphinx packets and listening to client data;
+
+`--public-ips` - it’s a comma separated list of IP’s that are announced to the nym-api, it is usually the address which is used for bonding;
+
+`--with-network-requester` - means you are running a network-requester in the same process as the gateway process;
+
+`--with-exit-policy true` - this flag sets up Exit Gateway functionality with NYM [exit policy](https://nymtech.net/.wellknown/network-requester/exit-policy.txt)
+
+If everything went ok, you should see similar message:
+
+![Screenshot 2024-02-08 105146](https://github.com/crptcpchk/RawBox/assets/94843482/935639fb-10fd-4ca5-9450-1afd09a13667)
