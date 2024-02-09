@@ -295,6 +295,40 @@ Where:
 
 `<YOUR_ID>` is an ID you specified in step 5.2.
 
+6.3.1) Save the file:
+```
+Crtl+X
+Y
+Enter
+```
+6.4) Make the script executable:
+```
+chmod +x /usr/local/etc/rc.d/nym-network-requester
+```
+6.5) Move to `/etc/` folder:
+```
+cd /etc/
+```
+6.6) Open `rc.conf` file:
+```
+nano rc.conf
+```
+6.7) Add next line to the file:
+```
+nym_network_requester_enable="YES"
+```
+6.8) Start and stop nym-network-requester:
+
+Start:
+```
+service nym-network-requester start
+```
+
+Stop:
+```
+service nym-network-requester stop
+```
+
 # Exit gateway setup
 
 7.1) Move to `$HOME/nym/target/release/` folder. You will run commands from this folder.
