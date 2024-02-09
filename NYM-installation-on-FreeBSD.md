@@ -198,6 +198,13 @@ nano rc.conf
 nym_mixnode_enable="YES"
 ```
 
+4.7.1) Save the file:
+```
+Crtl+X
+Y
+Enter
+```
+
 4.8) Start and stop nym-mixnode:
 
 Start:
@@ -316,6 +323,12 @@ nano rc.conf
 6.7) Add next line to the file:
 ```
 nym_network_requester_enable="YES"
+```
+6.7.1) Save the file:
+```
+Crtl+X
+Y
+Enter
 ```
 6.8) Start and stop nym-network-requester:
 
