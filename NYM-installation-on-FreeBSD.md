@@ -368,3 +368,102 @@ If everything went ok, you should see similar message:
 
 ![Screenshot 2024-02-08 105146](https://github.com/crptcpchk/RawBox/assets/94843482/935639fb-10fd-4ca5-9450-1afd09a13667)
 
+# Running Exit Gateway with `rc` service file
+
+8.1) Move to `rc.d` folder:
+```
+cd /usr/local/etc/rc.d/
+```
+8.2) Create nym-gateway file:
+```
+nano nym-gateway
+```
+6.3) Copy/paste this code:
+```
+#!/bin/sh
+
+# PROVIDE: nym_gateway
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name="nym_gateway"
+rcvar="nym_gateway_enable"
+
+load_rc_config $name
+
+: ${nym_gateway_enable:="NO"}
+: ${nym_gateway_user:="<USER>"}
+: ${nym_gateway_path:="/home/<USER>/<PATH>"}
+: ${nym_gateway_id:="<YOUR_ID>"}
+
+command="/usr/sbin/daemon"
+command_args="-u $nym_gateway_user -p /var/run/$name.pid $nym_gateway_path/nym-gateway run --id $nym_gateway_id"
+
+start_cmd="${name}_start"
+stop_cmd="${name}_stop"
+
+nym_gateway_start() {
+    if [ ! -f /var/run/$name.pid ]; then
+        install -o $nym_gateway_user /dev/null /var/run/$name.pid
+        chown $nym_gateway_user /var/run/$name.pid
+    fi
+
+    $command $command_args
+}
+
+nym_gateway_stop() {
+    kill `cat /var/run/$name.pid` 2>/dev/null
+}
+
+run_rc_command "$1"
+```
+
+Where:
+
+`<USER>` must be change for your username or root, if your building under root;
+
+`/home/<USER>/<PATH>` - must be changed for your working directory. In case of root it's a /root/nym/target/release
+
+`<YOUR_ID>` is an ID you specified in step 5.2.
+
+6.3.1) Save the file:
+```
+Crtl+X
+Y
+Enter
+```
+6.4) Make the script executable:
+```
+chmod +x /usr/local/etc/rc.d/nym-gateway
+```
+6.5) Move to `/etc/` folder:
+```
+cd /etc/
+```
+6.6) Open `rc.conf` file:
+```
+nano rc.conf
+```
+6.7) Add next line to the file:
+```
+nym_gateway_enable="YES"
+```
+6.7.1) Save the file:
+```
+Crtl+X
+Y
+Enter
+```
+8.8) Start and stop nym-gateway:
+
+Start:
+```
+service nym-gateway start
+```
+
+Stop:
+```
+service nym-gateway stop
+```
