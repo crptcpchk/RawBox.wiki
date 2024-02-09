@@ -84,11 +84,11 @@ cargo build --release
 ```
 cd target/release
 ```
-3.2) Initialise your mix node:
+3.2) Initialize your mix node:
 ```
 ./nym-mixnode init --id <YOUR_ID> --host $(curl -4 https://ifconfig.me) 
 ```
-Where you need to change _<YOUR_ID>_ for ID you wish for your node to have.
+Change `<YOUR_ID>` with preferred ID name;
 
 `--host $(curl -4 https://ifconfig.me)` command will automatically return your IP address.
 
@@ -210,13 +210,98 @@ Stop:
 service nym-mixnode stop
 ```
 
-# Exit gateway setup
+# Network Requester setup
 
-3.1) Move to `$HOME/nym/target/release/` folder. You will run commands from this folder.
+5.1) Move to `$HOME/nym/target/release/` folder. You will run commands from this folder.
 ```
 cd target/release
 ```
-3.2) Initialise your gateway:
+5.2) Initialize your network requester:
+```
+./nym-network-requester init --id <YOUR_ID>
+```
+
+Change `<YOUR_ID>` with preferred ID name;
+
+If everything went ok, you should see similar message:
+
+![Screenshot 2024-02-09 114158](https://github.com/crptcpchk/RawBox/assets/94843482/9954bbfd-74a1-4135-ba61-f675148583df)
+
+# Using your Network Requester
+
+The next thing to do is use your requester, share its address with friends (or whoever you want to help privacy-enhance their app traffic). 
+
+Is this safe to do? If it was an open proxy, this would be unsafe, because any Nym user could make network requests to any system on the internet.
+
+To make things a bit less stressful for administrators, the Network Requester drops all incoming requests by default. In order for it to make requests, you need to add specific domains to the `allowed.list` file at `$HOME/.nym/service-providers/network-requester/allowed.list` or if Network Requester is ran as a part of **Exit Gateway**, the `allowed.list` will be stored in `~/.nym/gateways/<ID>/data/network-requester-data/allowed.list`.
+
+# Running Network Requester with `rc` service file
+
+6.1) Move to `rc.d` folder:
+```
+cd /usr/local/etc/rc.d/
+```
+6.2) Create nym-network-requester file:
+```
+nano nym-network-requester
+```
+6.3) Copy/paste this code:
+```
+#!/bin/sh
+
+# PROVIDE: nym_network_requester
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name="nym_network_requester"
+rcvar="nym_network_requester_enable"
+
+load_rc_config $name
+
+: ${nym_network_requester_enable:="NO"}
+: ${nym_network_requester_user:="<USER>"}
+: ${nym_network_requester_path:="/home/<USER>/<PATH>"}
+: ${nym_network_requester_id:="<YOUR_ID>"}
+
+command="/usr/sbin/daemon"
+command_args="-u $nym_network_requester_user -p /var/run/$name.pid $nym_network_requester_path/nym-network-requester run --id $nym_network_requester_id"
+
+start_cmd="${name}_start"
+stop_cmd="${name}_stop"
+
+nym_network_requester_start() {
+    if [ ! -f /var/run/$name.pid ]; then
+        install -o $nym_network_requester_user /dev/null /var/run/$name.pid
+        chown $nym_network_requester_user /var/run/$name.pid
+    fi
+
+    $command $command_args
+}
+
+nym_network_requester_stop() {
+    kill `cat /var/run/$name.pid` 2>/dev/null
+}
+
+run_rc_command "$1"
+```
+
+Where:
+
+`<USER>` must be change for your username or root, if your building under root;
+
+`/home/<USER>/<PATH>` - must be changed for your working directory. In case of root it's a /root/nym/target/release
+
+`<YOUR_ID>` is an ID you specified in step 5.2.
+
+# Exit gateway setup
+
+7.1) Move to `$HOME/nym/target/release/` folder. You will run commands from this folder.
+```
+cd target/release
+```
+7.2) Initialise your gateway:
 ```
 ./nym-gateway init --id <ID> --listening-address 0.0.0.0 --public-ips "$(curl -4 https://ifconfig.me)" --with-network-requester --with-exit-policy true
 ```
@@ -235,3 +320,4 @@ Change `<ID>` with preferred ID name;
 If everything went ok, you should see similar message:
 
 ![Screenshot 2024-02-08 105146](https://github.com/crptcpchk/RawBox/assets/94843482/935639fb-10fd-4ca5-9450-1afd09a13667)
+
